@@ -500,7 +500,7 @@ class DjJS(DjTXT):
         # Tokens that mess with relative offset
         elif raw_token.lstrip().startswith("..."):
             token = Token.Text(raw_token, mode=DjJS)
-        elif not line and raw_token.lstrip().startswith((".", ": ", "? ")):
+        elif not line and raw_token.lstrip().startswith((".", "?.", ": ", "? ")):
             token = Token.Text(raw_token, mode=DjJS, relative=1)
         elif not line and raw_token in ["if", "else", "for", "while"]:
             token = Token.Text(raw_token, mode=DjJS, **self.offsets)

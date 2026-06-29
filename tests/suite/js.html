@@ -373,6 +373,14 @@ return 42;
 </script>
 
 
+<!-- Optional-chaining (?.) continuation lines -->
+<script>
+    const ids = a?.b
+        ?.filter(o => o > 0)
+        .map(o => o.id) || [];
+</script>
+
+
 <!-- Quoted strings with escaped quotes -->
 <script>
     var foo = '\'{'
