@@ -461,3 +461,21 @@ return 42;
     /function() {/
     return
 </script>
+
+
+<!-- Custom block tag with middle tag inside <script> -->
+<script>
+    f(() => {
+        {% weird_tag %}
+            a();
+        {% weird_middle %}
+            b();
+        {% endweird %}
+    });
+
+    {% if foo %}
+        c();
+    {% else %}
+        d();
+    {% endif %}
+</script>
