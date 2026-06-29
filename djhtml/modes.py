@@ -451,8 +451,6 @@ class DjJS(DjTXT):
         self.haskell_re = re.compile(r"^ *, ([$\w-]+ *=|[$\w-]+;?)")
         self.variable_re = re.compile(r"^ *([$\w-]+ *=|[$\w-]+;?)")
         self.previous_line_ended_with_comma = False
-        self.extra_blocks = {}
-        self.extra_middle_tags = []
 
     def create_token(
         self, raw_token: str, src: str, line: Line
@@ -638,11 +636,15 @@ class InsideHTMLTag(DjTXT):
                 token, mode = Token.Text(raw_token, mode=DjHTML), self.return_mode
             elif self.tagname == "style":
                 token, mode = Token.Open(raw_token, mode=DjHTML), DjCSS(
-                    return_mode=self.return_mode
+                    return_mode=self.return_mode,
+                    extra_blocks=self.return_mode.extra_blocks,
+                    extra_middle_tags=self.return_mode.extra_middle_tags,
                 )
             elif self.tagname == "script":
                 token, mode = Token.Open(raw_token, mode=DjHTML), DjJS(
-                    return_mode=self.return_mode
+                    return_mode=self.return_mode,
+                    extra_blocks=self.return_mode.extra_blocks,
+                    extra_middle_tags=self.return_mode.extra_middle_tags,
                 )
             else:
                 token, mode = (
