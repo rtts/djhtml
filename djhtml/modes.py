@@ -56,14 +56,33 @@ class BaseMode(ABC):
         self.offsets = OffsetDict(relative=0, absolute=0)
         self.previous_offsets = []
 
-    def indent(self, tabwidth: int) -> str:
+    def indent(self, tabwidth: int | None) -> str:
         """
         Return the indented text as a single string.
 
         """
         self.tokenize()
         self.parse()
+        if tabwidth is None:
+            tabwidth = self._guess_tabwidth()
         return "\n".join([line.indent(tabwidth) for line in self.lines])
+
+    def _guess_tabwidth(self) -> int:
+        prev = 0
+        probabilities = [0] * 9
+        for line in self.lines:
+            # Aligned continuations reflect the column of an attribute or
+            # expression, not a change in indentation level.
+            if line.offset:
+                continue
+            text = line.text
+            if text and not text.isspace():
+                depth = _get_depth(text)
+                diff = abs(depth - prev)
+                if diff in (2, 4, 8):
+                    probabilities[diff] += 1
+                prev = depth
+        return probabilities.index(max(probabilities)) or 4
 
     def tokenize(self) -> None:
         """
@@ -659,6 +678,18 @@ class InsideHTMLTag(DjTXT):
 
 class MaxLineLengthExceeded(Exception):
     pass
+
+
+def _get_depth(line: str) -> int:
+    count = 0
+    for char in line:
+        if char == " ":
+            count += 1
+        elif char == "\t":
+            count += 4
+        else:
+            break
+    return count
 
 
 def compile_re(raw_tokens: Sequence[str]) -> re.Pattern[str]:
